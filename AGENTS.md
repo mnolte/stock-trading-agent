@@ -9,6 +9,14 @@ Instructions for AI coding agents (Devin, Claude Code and others) working in thi
 - If they disagree, the spec wins on behaviour and the design wins on look; list the difference in the PR description.
 - `backend/config.example.yaml` holds every default from the spec. Thresholds live in config, never in code.
 
+## Second brain
+
+Marc keeps the overview of all projects in `mnolte/second-brain-notes`. This project's note is `notes/projects/stock-trading-agent.md` there.
+
+- Before you start, read that note and follow "A work session" in the `AGENTS.md` of that repository, also when you finish.
+- The note is a summary. This repository stays the source of truth for behaviour, work items and their status; don't copy those into the note.
+- If you can't reach that repository, tell Marc at the start and continue with your task.
+
 ## How to work
 
 - One work item per PR. Don't start the next item in the same PR.
