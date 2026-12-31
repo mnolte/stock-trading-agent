@@ -19,6 +19,6 @@ services:
   caddy:
     environment:
       SA_DOMAIN: localhost
-    ports:
+    ports: !override
       - "${HTTP_PORT:-8080}:80"
       - "${HTTPS_PORT:-8443}:443"
