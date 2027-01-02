@@ -85,8 +85,15 @@ def test_caddy_publishes_80_443_and_headers() -> None:
     assert "X-Forwarded-Proto" in text
 
 
+def test_local_compose_replaces_production_port_bindings() -> None:
+    text = (ROOT / "docker-compose.local.yml").read_text()
+    caddy = text.split("  caddy:", 1)[1]
+    assert "ports: !override" in caddy
+
+
 def test_local_compose_uses_internal_ca_domain() -> None:
-    local = yaml.safe_load((ROOT / "docker-compose.local.yml").read_text())
+    text = (ROOT / "docker-compose.local.yml").read_text()
+    local = yaml.safe_load(text.replace("!override", ""))
     assert local["services"]["caddy"]["environment"]["SA_DOMAIN"] == "localhost"
     assert (
         local["services"]["app"]["environment"]["SA_PUBLIC_URL"]
