@@ -558,6 +558,7 @@ class ReviewService:
                 prompt=prompt,
             )
         sent_at = _naive_utc(self.clock.now())
+        session.commit()
         response = await self.client.complete(
             system=prompt.text,
             user=json.dumps({"kind": kind, "facts": facts}, indent=2),

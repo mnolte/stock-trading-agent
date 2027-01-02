@@ -11,7 +11,7 @@ import json
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from app.config import AppConfig
@@ -29,6 +29,7 @@ from app.db.models import (
     Run,
     Verdict,
 )
+from app.llm.base import ModelResponse
 from app.market.calendar import NY_TZ
 from app.market.clock import UTC, FakeClock
 from app.reviews.client import FakeReviewClient
@@ -36,7 +37,7 @@ from app.reviews.facts import verdict_eligible, weekly_facts
 from app.reviews.numbercheck import bad_numbers
 from app.reviews.service import ReviewService
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, delete, select, update
+from sqlalchemy import Engine, create_engine, delete, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 pytestmark = pytest.mark.anyio
@@ -848,6 +849,52 @@ async def test_verdict_written_only_after_five_sessions(
     # Idempotent: no second row on the next scan.
     assert await service.write_due_verdicts() == 0
     assert len(_verdicts(session_factory)) == 1
+
+
+async def test_verdict_model_call_holds_no_database_connection(
+    session_factory: sessionmaker[Session],
+) -> None:
+    engine = cast(Engine, session_factory.kw["bind"])
+
+    class PoolProbeClient(FakeReviewClient):
+        def __init__(self) -> None:
+            super().__init__()
+            self.checkedout: list[int] = []
+
+        async def complete(
+            self,
+            *,
+            system: str,
+            user: str,
+            schema: dict[str, Any] | None = None,
+            model: str | None = None,
+            temperature: float | None = None,
+        ) -> ModelResponse:
+            self.checkedout.append(cast(Any, engine.pool).checkedout())
+            return await super().complete(
+                system=system,
+                user=user,
+                schema=schema,
+                model=model,
+                temperature=temperature,
+            )
+
+    now = datetime(2026, 10, 22, 12, 0, tzinfo=UTC)
+    with session_factory() as session:
+        decision = _seed_decision(
+            session, _ny(date(2026, 10, 15)), symbol="AMZN", final_action="skip"
+        )
+        outcome = session.execute(
+            select(Outcome).where(Outcome.decision_id == decision.id)
+        ).scalar_one()
+        outcome.price_5sessions = Decimal("206.00")
+        outcome.price_5sessions_at = _naive(_ny(date(2026, 10, 22)))
+        session.commit()
+
+    client = PoolProbeClient()
+    service = _service(session_factory, FakeClock(now), client=client)
+    assert await service.write_due_verdicts() == 1
+    assert client.checkedout == [0]
 
 
 async def test_verdict_drafts_after_unavailable_touches(
