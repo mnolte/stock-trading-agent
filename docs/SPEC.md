@@ -4,7 +4,7 @@
 
 ## Overview and goals
 
-Stock Trading Agent v0.1 is a standalone, paper-only agent that trades a fixed list of liquid US stocks and ETFs through Alpaca's paper account, with an OpenAI or Anthropic model as its decision layer (OpenAI `gpt-4.1-mini` live by default; see Model providers). It is a new application built from scratch, not a fork of Trading Agent. It reuses Trading Agent's visual design and proven ideas (rules pre-filter, risk gates, outcome tracking, kill switch), adapted to stock markets.
+Stock Trading Agent v0.1 is a standalone, paper-only agent that trades a fixed list of liquid US stocks and ETFs through Alpaca's paper account, with an OpenAI or Anthropic model as its decision layer (Anthropic `claude-haiku-5-5` live by default, item 118; see Model providers). It is a new application built from scratch, not a fork of Trading Agent. It reuses Trading Agent's visual design and proven ideas (rules pre-filter, risk gates, outcome tracking, kill switch), adapted to stock markets.
 
 **Currency.** Stock Trading Agent trades in US dollars (USD). The Alpaca account, cash, orders, prices, P&L, risk limits and every stored money value are in USD. Euro amounts in the GUI are for display only, converted with the ECB daily rate, and never used in trading decisions or risk checks. EUR shows beside equity, today's P&L and card totals (account, totals lines, Performance summary); every other amount is USD alone, with the EUR figure in its tooltip (decided 7 Nov).
 
@@ -36,7 +36,7 @@ These defaults are set so Devin can start. Items marked **(review)** are Marc's 
 | Account currency | USD; EUR equivalent beside equity, today's P&L and totals, in a tooltip elsewhere, using the ECB daily rate | Alpaca accounts are USD |
 | Shares | Whole shares only | Bracket and stop orders need whole shares |
 | Stops | Broker-side stop-loss on every position (bracket orders) | Protects positions between cycles and if the app is down |
-| Model | gpt-4.1-mini, temperature 0, JSON output | Same as Trading Agent during development |
+| Model | claude-haiku-5-5, effort low, JSON output | Low cost; OpenAI shuts down gpt-4.1-mini, the model used until item 118, on 14 January 2027 |
 | Execution mode **(review)** | Automatic. Supervised mode is built together with its screen in PR 6; until then the app refuses to start when the mode is set to supervised | Same as Trading Agent |
 | Earnings data | Finnhub free earnings calendar | Alpaca has no earnings calendar |
 | News | Alpaca News API | Included with the Alpaca account |
@@ -799,9 +799,9 @@ The model writes a weekly review, a daily briefing and a draft verdict on each d
 - **Terms explained in the GUI.** In the dashboard card and on Reviews, every glossary term in the story is underlined; its definition (from the same list) shows on hover, and on tap on a phone.
 - **Email** sends the status line and the paragraphs.
 - **Defaults.** After item 079 is built, `reviews.prompts` defaults to `briefing.v3` and `weekly.v3`. Stored reviews keep their text and show as before. `briefing.v2` and `weekly.v2` stay selectable.
-- **Cost.** About 1,500 tokens in and up to 450 out per briefing: under $0.002 on gpt-4.1-mini, about $0.03 a month. A weekly story costs under $0.01. Both stay far inside the $2 review cap.
+- **Cost.** About 1,500 tokens in and up to 450 out per briefing: at most about $0.0012 on claude-haiku-5-5 (thinking counts as output, and an answer stops at 2,048 tokens), under $0.03 a month. A weekly story costs under $0.01. Both stay far inside the $2 review cap.
 
-**Model and cost.** Each review task has its own model, OpenAI or Anthropic, from the `models` list: `reviews.models.weekly`, `reviews.models.briefing` and `reviews.models.verdict` (defaults: `gpt-4o-mini` weekly, `gpt-4.1-mini` briefing and verdict). Temperature 0.2 for OpenAI models, with versioned prompts (`weekly.v1`, `v2` and `v3`, `briefing.v1`, `v2` and `v3`, `verdict.v1` and `v2`; v3 is selectable once item 079 is built; `reviews.prompts` picks one per task) that are never edited once used. All three are chosen in Settings → Model and reviews → Reviews (model and prompt per task, PR 34); each prompt select lists only that task's known versions, and saving another task's or an unknown version is refused (422 `unknown_prompt_version`). Review calls have their own monthly cap of $2 and can never use budget or rate limits needed by trading decisions. Their cost also comes from the `models` list and counts only toward the review cap.
+**Model and cost.** Each review task has its own model, OpenAI or Anthropic, from the `models` list: `reviews.models.weekly`, `reviews.models.briefing` and `reviews.models.verdict` (default for all three: `claude-haiku-5-5`, item 118). Temperature 0.2 for OpenAI models, with versioned prompts (`weekly.v1`, `v2` and `v3`, `briefing.v1`, `v2` and `v3`, `verdict.v1` and `v2`; v3 is selectable once item 079 is built; `reviews.prompts` picks one per task) that are never edited once used. All three are chosen in Settings → Model and reviews → Reviews (model and prompt per task, PR 34); each prompt select lists only that task's known versions, and saving another task's or an unknown version is refused (422 `unknown_prompt_version`). Review calls have their own monthly cap of $2 and can never use budget or rate limits needed by trading decisions. Their cost also comes from the `models` list and counts only toward the review cap.
 
 **Missed runs.** Unlike cycles, a review or briefing missed while the app was down is written at the next start, labelled with its original date. A briefing older than its trading day is skipped.
 
@@ -920,7 +920,7 @@ From item 100:
 - **Order.** The runs list comes first, then the form; the selected run's results are beside them. On a phone: runs, results, then the form, with "On this page" chips.
 - **Before you run.** The estimate opens with two lines written by code, then one row per number (sessions, bars to download with the time, model calls with the cache hits, model cost with the cost at the call cap):
   - the budget: "Fits this month's budget: about $6.70 of the $8.54 left", "May stop early: up to $9.10 at the call cap, $8.54 left" (amber), or "Over this month's budget: about $9.10, $8.54 left" (red, Run unavailable);
-  - the knowledge cutoff: "Starts after gpt-4.1-mini's knowledge cutoff (Oct 2023)" or the reason the run would be refused.
+  - the knowledge cutoff: "Starts after claude-haiku-5-5's knowledge cutoff (Jun 2026)" or the reason the run would be refused.
 - **Results header.** The run's title and settings, its actions (**View n trades**, **View decisions**, **Download CSV**), and an answer written by code from the results table: the first strategy's return against SPY buy and hold with the difference in points, both deepest falls, and the time in the market; then one sentence per further strategy with its return and the difference with the first. Under it, always: "This is evidence about the past, never a forecast." The sentence is stored with the run's results, so it never changes between page loads.
 
 ## Readiness
@@ -1815,7 +1815,7 @@ Decisions (live and shadows), the weekly review, the daily briefing, verdicts, r
 **Why.** Marc can run the agent with an OpenAI key, an Anthropic key or both, and compare models on the same inputs.
 
 **Choosing models.**
-- **Live decisions:** `decision.model`, changed in Settings → Model and reviews → Decisions like any setting (a new settings version with a reason) or through Promote strategy. The default is `gpt-4.1-mini`. Settings recommends trying a new model in a shadow first, but doesn't require it.
+- **Live decisions:** `decision.model`, changed in Settings → Model and reviews → Decisions like any setting (a new settings version with a reason) or through Promote strategy. The default is `claude-haiku-5-5` (item 118, decided 2 Jan 2027). Settings recommends trying a new model in a shadow first, but doesn't require it.
 - **Reviews:** one model each for the weekly review, the daily briefing and verdicts, in Settings → Model and reviews → Reviews.
 - **Shadows, backtests, replays:** per strategy or run, from the same list.
 - **Pickers** show every model in the list as "id · provider". A model whose provider has no passing key is shown but can't be chosen ("needs the OpenAI key" or "needs the Anthropic key").
@@ -1832,6 +1832,13 @@ Decisions (live and shadows), the weekly review, the daily briefing, verdicts, r
 Settings → Model and reviews → Models shows the whole list read-only (item 109): it is edited in config only and read at start.
 
 Settings, the shadow dialog, backtests and replays only offer models from this list. `model_prices` and `backtest.model_cutoffs` are folded into it, and `reviews.model` becomes `reviews.models` (one per task); the old keys are read for one release with a warning.
+
+**Default models** (item 118, decided 2 Jan 2027). Live decisions, the weekly review, the daily briefing and verdicts default to `claude-haiku-5-5`. OpenAI shuts down `gpt-4.1-mini` and `gpt-4o-mini`, the earlier defaults, on 14 January 2027.
+- The defaults live only in `backend/config.example.yaml`. The example always loads (Config layers), so the value is always there, and no code names a model to fall back to for these four tasks.
+- A value saved in Settings or set in `config.yaml` wins over the default, as for every setting. An install that saved one of the two old models keeps it until it is changed in Settings.
+- The new defaults need the Anthropic key. Without it Resume stays disabled and the banner says so (Keys, below).
+- Both old models stay in the `models` list, so stored calls, decisions and backtests keep their provider and price. From 14 January a call to them fails as `api_error`: a decision becomes `no_call`, and a review uses the plain template.
+- A backtest of the live strategy can start on 1 July 2026 at the earliest, because of Haiku's knowledge cutoff (Backtests, below).
 
 **One interface.** Engine code talks to one model client interface: send a prompt, a snapshot and a JSON schema; get back parsed JSON, token counts, latency, a request id or a typed error. Each provider has one adapter behind it, and a fake for tests. Provider SDKs are imported only in the adapters (hard rule 21). Decision code never branches on the provider.
 
@@ -1851,7 +1858,7 @@ Settings, the shadow dialog, backtests and replays only offer models from this l
 
 **Keys.** Two model keys in Settings → API keys: OpenAI and Anthropic. Each is optional on its own; at least one is required.
 - Both are write-only and encrypted like the others, tested with one list-models call before saving, and scrubbed from logs (patterns `sk-` and `sk-ant-`). Each can be imported once from `.env` (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`), as today.
-- **Resume** needs at least one model key, plus a passing key for every provider used by live decisions and the three review tasks. The banner names what's missing, for example "Live decisions use gpt-4.1-mini: add the OpenAI key or choose a Claude model".
+- **Resume** needs at least one model key, plus a passing key for every provider used by live decisions and the three review tasks. The banner names what's missing, for example "Live decisions use claude-haiku-5-5: add the Anthropic key or choose an OpenAI model".
 - **Saving a setting** that picks a model whose provider has no passing key is refused with a message.
 - **Removing a model key** (new "Remove" action, behind "Confirm it is you") is refused while live decisions or a review task use that provider; shadows on it pause and say why.
 - **A shadow** whose provider key is missing or failing is skipped for that cycle with a warning; live is never held up.
@@ -1874,7 +1881,7 @@ Settings, the shadow dialog, backtests and replays only offer models from this l
 - LLM inspector: the model filter lists every model; the call detail shows the provider, and an error block shows the provider's message and request id.
 - Logs: component `model.anthropic` next to `model.openai`.
 
-**Not changed.** Prompts (used prompts stay immutable and work for both providers), the output schema, the option builder, risk gates and Readiness criteria. The default live model stays `gpt-4.1-mini`.
+**Not changed.** Prompts (used prompts stay immutable and work for both providers), the output schema, the option builder, risk gates and Readiness criteria. The default live model stayed `gpt-4.1-mini` until item 118.
 
 ## Decision v3: checks by code, room and break-even
 
@@ -2498,9 +2505,9 @@ A drawer opens on any screen with that screen as context, so "why was this block
 **Model.**
 - `ask.model`, any entry in `models`. An answer takes several rounds of tool calls, so Ask uses a stronger model than decisions:
   - recommended: `claude-sonnet-5-5` (the default) and `gpt-6.1-sol`, both $2 in and $10 out per million tokens;
-  - budget: `claude-haiku-5-5` and `gpt-4.1-mini`.
+  - budget: `claude-haiku-5-5`.
 
-  The Settings select shows these four, marked recommended or budget. `make eval-ask` runs both recommended models; the default is the one that passes more properties.
+  The Settings select marks these three as recommended or budget; the other models in the list have no mark. `make eval-ask` runs both recommended models; the default is the one that passes more properties.
 - A new call type in the one model interface: `converse(system, messages, tools, model, stream)`, which returns streamed text, tool calls, token counts and the same typed errors. OpenAI and Anthropic adapters, and a fake for tests; the provider rule (hard rule 21) holds.
 - Temperature 0.2 for OpenAI models.
 - Prompt `prompts/ask.v1.md`, versioned and in the manifest like every prompt.
