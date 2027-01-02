@@ -514,7 +514,8 @@ def test_summary_sentence_branches() -> None:
     assert "it is flat at $0.00 (0.00%)" in s
 
     # No SPY baseline.
-    s = summary_sentence(**{**base, "spy_return_pct": None})
+    no_spy: dict[str, Any] = {**base, "spy_return_pct": None}
+    s = summary_sentence(**no_spy)
     assert "since the start." in s
     assert "SPY" not in s.split("After costs")[1]
 
