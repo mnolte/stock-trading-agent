@@ -5,7 +5,7 @@ title: Switch decisions and reviews to Claude Haiku 5.5
 status: ready
 issue: 365
 kickoff: 118-feat-haiku-default-model.md
-spec_prs: []
+spec_prs: [367]
 build_prs: []
 ---
 
