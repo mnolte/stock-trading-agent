@@ -111,8 +111,8 @@ def test_cache_write_prices_at_cache_write() -> None:
 
 def test_mixed_buckets_price_each_at_its_rate() -> None:
     """claude-sonnet-5-5: 3000 in = 2000 plain + 700 cached + 300
-    written; 1000 out. (2000 x 2.00 + 700 x 0.20 + 300 x 2.50 +
-    1000 x 10.00) / 1e6 = $0.01489."""
+    written; 1000 out. (2000 x 2.00 + 700 x 0.10 + 300 x 2.50 +
+    1000 x 10.00) / 1e6 = $0.01482."""
     cost = token_cost(
         _response(
             tokens_in=3000,
@@ -123,7 +123,7 @@ def test_mixed_buckets_price_each_at_its_rate() -> None:
         ),
         AppConfig(),
     )
-    assert cost == Decimal("0.01489")
+    assert cost == Decimal("0.01482")
 
 
 def test_missing_cached_prices_fall_back_to_input() -> None:
