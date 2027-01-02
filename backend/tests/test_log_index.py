@@ -521,10 +521,13 @@ def test_logs_summary_unreviewed_matches_readiness(client: TestClient) -> None:
     handler.flush()
 
     def problem() -> dict[str, object]:
-        return next(
-            p
-            for p in client.get("/api/logs/summary").json()["problems"]
-            if p["sample"].startswith("recurring boom")
+        return cast(
+            dict[str, object],
+            next(
+                p
+                for p in client.get("/api/logs/summary").json()["problems"]
+                if p["sample"].startswith("recurring boom")
+            ),
         )
 
     fp = str(problem()["fingerprint"])
@@ -762,8 +765,9 @@ def _attention(
 ) -> dict[str, object]:
     q = "&".join(f"{k}={v}" for k, v in params.items())
     summary = client.get(f"/api/logs/summary?{q}").json()
-    return next(
-        p for p in summary["problems"] if needle in str(p["sample"])
+    return cast(
+        dict[str, object],
+        next(p for p in summary["problems"] if needle in str(p["sample"])),
     )
 
 

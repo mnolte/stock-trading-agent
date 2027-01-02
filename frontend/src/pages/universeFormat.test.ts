@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { UniverseRow, UniverseSyncJob, UniverseSyncResponse } from '../types/api';
 import {
@@ -10,6 +10,15 @@ import {
   statusWord,
   syncAttention,
 } from './universeFormat';
+
+// Dates drop the year inside the current year: pin "today" to the year of
+// the sample data, so the texts hold in any year (item 119).
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-16T12:00:00Z') });
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 function row(partial: Partial<UniverseRow>): UniverseRow {
   return {
