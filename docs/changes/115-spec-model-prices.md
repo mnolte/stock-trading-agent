@@ -5,7 +5,7 @@ title: Model prices changed (December 2026)
 status: merged
 issue: 346
 kickoff: —
-spec_prs: []
+spec_prs: [366]
 build_prs: []
 ---
 
