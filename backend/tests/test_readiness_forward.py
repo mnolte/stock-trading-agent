@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from app.market.calendar import WeekdayCalendarProvider
 from app.readiness.forward import forward
@@ -43,7 +43,7 @@ def _crit(
 
 def _act(criteria: list[dict[str, Any]], key: str) -> dict[str, Any]:
     out = forward(criteria, calendar=CAL, manual_open=0)
-    return next(a for a in out["act"] if a["key"] == key)
+    return cast(dict[str, Any], next(a for a in out["act"] if a["key"] == key))
 
 
 def test_empty_act_list() -> None:
