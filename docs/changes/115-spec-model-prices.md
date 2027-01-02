@@ -20,4 +20,4 @@ The monthly price check (item 109) found 2 values in the `models` block of `back
 - **`claude-haiku-5-5`:** prices unchanged. The comment now says they hold for prompts up to 100,000 tokens; longer prompts cost 5 times as much.
 - `backend/tests/test_token_cost.py`: the expected cost of the mixed Sonnet 5.5 call follows the new price, $0.01489 → $0.01482.
 
-Stored costs are not rewritten. The live install's own `config.yaml` needs the same 2 changes; it is read at start. The Settings design shows the new cached price with item 118.
+Stored costs are not rewritten. The example config always loads, so the live install gets both values at its next deploy. Only a `config.yaml` that sets these 2 values itself needs the same change. The Settings design shows the new cached price with item 118.
