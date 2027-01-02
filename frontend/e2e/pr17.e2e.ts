@@ -380,6 +380,9 @@ test('scale: 71-symbol pool — held picks + Find symbol, feed in collapsed cycl
 test('off-hours: the dashboard shows the last session, not an empty today', async ({
   page,
 }, testInfo) => {
+  // The browser's date is the mocked Saturday: a date outside the current
+  // year shows its year (item 119).
+  await page.clock.setFixedTime(new Date('2026-10-17T12:00:00Z'));
   await mockApi(page, 'approvals', emptyApprovals);
   await mockApi(
     page,
