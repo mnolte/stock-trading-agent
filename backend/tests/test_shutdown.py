@@ -250,7 +250,7 @@ def test_writes_refused_while_shutting_down(client: TestClient) -> None:
 
 def _unclean_banner(client: TestClient) -> dict[str, object]:
     banners = client.get("/api/banners").json()["items"]
-    return next(b for b in banners if b["kind"] == "unclean_run")
+    return cast(dict[str, object], next(b for b in banners if b["kind"] == "unclean_run"))
 
 
 def test_unclean_run_banner(client: TestClient) -> None:
